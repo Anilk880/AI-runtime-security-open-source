@@ -1,0 +1,287 @@
+PROJECT: eBPF AI-Driven Kubernetes Runtime Security Platform
+AUTHOR: Anil Kumar
+DESCRIPTION:
+A production-grade hybrid runtime security system combining eBPF kernel sensors,
+userspace detection engine, machine learning, and LLM-based reasoning.
+
+====================================================================
+
+1. HIGH-LEVEL ARCHITECTURE
+   ====================================================================
+
+SYSTEM LAYERS:
+
+[ KERNEL SPACE ]
+- eBPF LSM Sensor (security events)
+- eBPF Network Sensor (network visibility)
+
+[ USERSPACE ENGINE ]
+- Loader (entry point)
+- Event processing pipeline
+- Rule engine
+- Feature extraction
+- Decision + response engine
+
+[ AI ENGINE ]
+- ML model (anomaly detection)
+- LLM backends (TinyLlama / OpenAI)
+- Prompt-driven reasoning
+
+====================================================================
+2. FULL PROJECT STRUCTURE WITH ROLES
+====================================
+
+├── ai-engine/
+│   PURPOSE:
+│   Core AI intelligence layer. Handles ML + LLM inference and orchestration.
+│
+│   ├── ml/
+│   │   PURPOSE:
+│   │   Machine learning pipeline (training + inference inputs)
+│   │
+│   │   ├── train_model.py
+│   │   │   - Trains ML model (Isolation Forest / One-Class SVM)
+│   │   │   - Uses features.log as dataset
+│   │   │   - Outputs model.pkl
+│   │   │
+│   │   ├── model.pkl
+│   │   │   - Serialized trained model (CRITICAL SECURITY ASSET)
+│   │   │   - Used during runtime inference
+│   │   │   - MUST be integrity protected (RSA signature)
+│   │   │
+│   │   ├── detect.py
+│   │   │   - Loads model.pkl
+│   │   │   - Performs anomaly scoring
+│   │   │   - Outputs anomaly classification
+│   │   │
+│   │   ├── feature_rules.conf
+│   │   │   - Defines feature extraction rules
+│   │   │   - Maps raw events → ML features
+│   │   │
+│   │   └── features.log
+│   │       - Runtime collected feature dataset
+│   │       - Used for training + debugging
+│   │
+│   ├── inference/
+│   │   - Placeholder for future abstraction layer
+│   │   - Can unify ML + LLM inference interfaces
+│   │
+│   ├── models/
+│   │   - Storage for versioned models (future)
+│   │   - Example:
+│   │       model_v1.pkl
+│   │       model_v1.sig
+│   │       metadata.json
+│   │
+│   ├── training/
+│   │   - Dataset preprocessing pipelines (future expansion)
+│   │
+│   └── runtime/
+│       PURPOSE:
+│       Bridge between userspace C engine and AI components
+│
+│       ├── ai_engine.c
+│       │   - Central orchestrator for AI decisions
+│       │   - Chooses backend (ML vs LLM)
+│       │
+│       ├── backends/
+│       │   PURPOSE:
+│       │   Pluggable AI execution engines
+│       │
+│       │   ├── ml_backend.c
+│       │   │   - Runs local ML inference
+│       │   │   - Fast, deterministic, offline
+│       │   │
+│       │   ├── ollama_backend.c
+│       │   │   - Local LLM (TinyLlama)
+│       │   │   - Used for reasoning/explanations
+│       │   │
+│       │   ├── openai_backend.c
+│       │   │   - Cloud LLM backend
+│       │   │   - High intelligence, higher latency
+│       │
+│       └── prompt/
+│           - Prompt engineering layer
+│           - Controls LLM reasoning behavior
+│
+├── ebpf/
+│   PURPOSE:
+│   Kernel-level observability and enforcement
+│
+│   ├── lsm_sensor.bpf.c
+│   │   - Hooks into Linux Security Module
+│   │   - Captures:
+│   │       file access
+│   │       privilege escalation
+│   │       process behavior
+│   │
+│   └── network_sensor.bpf.c
+│       - Captures network activity
+│       - Runs at XDP/TC layer
+│       - Detects:
+│           suspicious traffic
+│           unauthorized access
+│
+├── build/
+│   PURPOSE:
+│   Compiled runtime artifacts
+│
+│   ├── loader
+│   │   - Main executable (system entry point)
+│   │
+│   ├── *.bpf.o
+│   │   - Compiled eBPF bytecode
+│   │
+│   └── *.skel.h
+│       - BPF skeletons (user-kernel bridge)
+│
+├── include/
+│   PURPOSE:
+│   Shared structures between kernel and userspace
+│
+│   ├── event.h
+│   │   - LSM event structure
+│   │
+│   ├── net_event.h
+│   │   - Network event structure
+│   │
+│   └── vmlinux.h
+│       - Kernel type definitions (CO-RE support)
+│
+├── userspace/
+│   PURPOSE:
+│   Core detection and response engine (SYSTEM HEART)
+│
+│   ├── loader.c
+│   │   ROLE:
+│   │   - Entry point of system
+│   │   - Loads eBPF programs
+│   │   - Initializes pipeline
+│   │   - STARTS AI engine
+│   │
+│   │   CRITICAL SECURITY POINT:
+│   │   - RSA verification MUST be implemented here
+│   │   - BEFORE model is loaded
+│   │
+│   ├── agent_engine.c
+│   │   - Orchestrates event processing pipeline
+│   │
+│   ├── feature_extractor.c
+│   │   - Converts raw events → ML features
+│   │
+│   ├── rule_engine.c
+│   │   - Rule-based detection
+│   │   - Fast, deterministic checks
+│   │
+│   ├── decision_engine.c
+│   │   - Combines:
+│   │       rule results
+│   │       ML scores
+│   │       LLM insights
+│   │
+│   ├── response_engine.c
+│   │   - Executes actions:
+│   │       alert
+│   │       log
+│   │       block (future)
+│   │
+│   ├── container_pod_resolver.c
+│   │   - Maps container → pod → namespace
+│   │   - Enables Kubernetes-aware detection
+│
+├── rules/
+│   - Policy engine input
+│   - Defines detection rules
+│
+├── scripts/
+│   - Utility scripts (LLM startup, git hooks)
+│
+├── docs/
+│   - Documentation (critical for credibility)
+│
+├── tests/
+│   - Evidence of system functionality (screenshots/logs)
+│
+=
+
+3. RUNTIME DATA FLOW
+   ====================================================================
+
+eBPF Sensors (Kernel)
+↓
+Event → userspace loader
+↓
+Feature Extractor
+↓
+Rule Engine (fast filtering)
+↓
+ML Backend (model.pkl inference)
+↓
+LLM Backend (optional reasoning)
+↓
+Decision Engine
+↓
+Response Engine
+
+====================================================================
+4. SECURITY CRITICAL COMPONENT
+==============================
+
+FILE: ai-engine/ml/model.pkl
+
+RISK:
+
+* If tampered → attacker controls detection logic
+
+SOLUTION:
+
+* RSA Signature Verification
+
+FLOW:
+
+model.pkl + model.sig
+↓
+VERIFY using public.pem
+↓
+IF VALID → load model
+IF INVALID → terminate system
+
+====================================================================
+5. RSA INTEGRATION POINT
+========================
+
+FILE: userspace/loader.c
+
+INSERT BEFORE:
+
+* ML backend initialization
+* AI engine startup
+
+RULE:
+
+* NEVER load model before verification
+
+====================================================================
+6. SECURITY PRINCIPLES IMPLEMENTED
+==================================
+
+* Zero Trust: model is untrusted until verified
+* Defense in Depth: rules + ML + LLM
+* Kernel-level visibility via eBPF
+* Separation of concerns (modular design)
+* Pluggable AI architecture
+
+====================================================================
+7. FUTURE ENHANCEMENTS
+======================
+
+* Model versioning + signed metadata
+* Key rotation support
+* Policy-based trust (allowed signers)
+* Remote attestation
+* Integration with supply-chain tools
+
+====================================================================
+END OF DOCUMENT
+===============
+

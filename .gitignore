@@ -1,0 +1,67 @@
+# =========================
+# 🔐 Secrets & Keys
+# =========================
+*.pem
+*.key
+*.crt
+*.csr
+
+# Explicit paths (extra safety)
+scripts/private.pem
+**/private.pem
+**/id_rsa*
+**/*_key*
+
+# =========================
+# 🧠 ML Models & Data
+# =========================
+ai-engine/ml/*.pkl
+ai-engine/ml/*.sig
+ai-engine/ml/*.log
+
+
+# Training data (if any)
+*.csv
+*.jsonl
+*.dataset
+data/
+datasets/
+
+# =========================
+# 🧾 Logs & Debug
+# =========================
+*.log
+logs/
+*.out
+
+# =========================
+# 🏗️ Build Artifacts
+# =========================
+build/
+*.o
+*.a
+*.so
+
+# =========================
+# 🧰 OS / Editor Junk
+# =========================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# =========================
+# 🧪 Temp / Cache
+# =========================
+tmp/
+temp/
+.cache/
+
+# =========================
+# 🧬 Python (if used)
+# =========================
+__pycache__/
+*.pyc
+*.pyo
